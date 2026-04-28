@@ -1,0 +1,883 @@
+
+<!DOCTYPE html><html lang="ja" data-theme="vaporwave" prefix="og: https://ogp.me/ns#"><head>
+<!--  CHARSET --><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!-- VIEWPORT --><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- ROBOTS --><meta name="robots" content="noindex, nofollow, noarchive, max-image-preview:large, max-snippet:160">
+
+<!--
+:::    ::: ::::    :::  ::::::::  :::    ::: ::::::::::: :::::::::
+:+:   :+:  :+:+:   :+: :+:    :+: :+:   :+:      :+:     :+:    :+:
++:+  +:+   :+:+:+  +:+ +:+    +:+ +:+  +:+       +:+     +:+    +:+
++#++:++    +#+ +:+ +#+ +#+    +:+ +#++:++        +#+     +#++:++#:
++#+  +#+   +#+  +#+#+# +#+    +#+ +#+  +#+       +#+     +#+    +#+
+#+#   #+#  #+#   #+#+# #+#    #+# #+#   #+#      #+#     #+#    #+#
+###    ### ###    ####  ########  ###    ###     ###     ###    ###
+-->
+
+<meta name="description" content="YouTubeのURL変換（Shorts＆通常）、サムネイル取得、QR生成などを行う多機能ツール。A multi-functional YouTube utility for creators.">
+<meta name="author" content="Kotaro Kanno - from TORIAINA WORKS">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YouTube Media Utility">
+<meta name="theme-color" content="#0d0d1a">
+<title>TORIAINA WORKS | YouTube Media Utility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/*--------------------------------------------*/
+/* ========= THEMES ========= */
+[data-theme="vaporwave"] { --bg-deep: #07071a; --bg-mid: #0d0d2b; --bg-panel: #121230; --bg-input: #0a0a22; --vp-accent1: #ff71ce; --vp-accent2: #01cdfe; --vp-accent3: #b967ff; --vp-accent4: #05ffa1; --vp-accent5: #fffb96; --text-primary: #e8e8ff; --text-muted: #7878aa; --text-label: #b967ff; --border-glow: rgba(255,113,206,0.25); --border-subtle: rgba(185,103,255,0.18); --sidebar-bg: linear-gradient(180deg,#0f0f2e,#0a0a1f); --sidebar-border: rgba(255,113,206,0.25); --grid-color: rgba(185,103,255,0.04); --scan-opacity: 0.06; }
+[data-theme="mono"] { --bg-deep: #0a0a0a; --bg-mid: #111111; --bg-panel: #161616; --bg-input: #0d0d0d; --vp-accent1: #e0e0e0; --vp-accent2: #a0a0a0; --vp-accent3: #c0c0c0; --vp-accent4: #ffffff; --vp-accent5: #888888; --text-primary: #e8e8e8; --text-muted: #555555; --text-label: #aaaaaa; --border-glow: rgba(255,255,255,0.12); --border-subtle: rgba(255,255,255,0.07); --sidebar-bg: linear-gradient(180deg,#141414,#0e0e0e); --sidebar-border: rgba(255,255,255,0.1); --grid-color: rgba(255,255,255,0.025); --scan-opacity: 0.04; }
+[data-theme="hc"] { --bg-deep: #000000; --bg-mid: #0a0a0a; --bg-panel: #0d0d0d; --bg-input: #050505; --vp-accent1: #ffff00; --vp-accent2: #00ffff; --vp-accent3: #ff00ff; --vp-accent4: #00ff00; --vp-accent5: #ff8800; --text-primary: #ffffff; --text-muted: #999999; --text-label: #ff00ff; --border-glow: rgba(255,255,0,0.5); --border-subtle: rgba(255,255,0,0.2); --sidebar-bg: linear-gradient(180deg,#0a0a0a,#050505); --sidebar-border: rgba(255,255,0,0.4); --grid-color: rgba(0,255,255,0.05); --scan-opacity: 0.0; }
+
+/*--------------------------------------------*/
+/* ========= RESET & BASE ========= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--vp-accent3); border-radius: 3px; }
+html, body { height: 100%; background: var(--bg-deep); color: var(--text-primary); font-family: 'M PLUS 1p', sans-serif; font-size: 14px; line-height: 1.7; overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,var(--scan-opacity)) 2px,rgba(0,0,0,var(--scan-opacity)) 4px); pointer-events: none; z-index: 9998; }
+body::after { content: ''; position: fixed; inset: 0; background-image: linear-gradient(var(--grid-color) 1px,transparent 1px), linear-gradient(90deg,var(--grid-color) 1px,transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+
+/*--------------------------------------------*/
+/* ========= LAYOUT ========= */
+.layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/*--------------------------------------------*/
+/* ========= SIDEBAR ========= */
+.sidebar { width: 240px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s; }
+.sidebar::after { content: ''; position: absolute; right: -1px; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg,transparent,var(--vp-accent1) 30%,var(--vp-accent3) 70%,transparent); opacity: 0.7; }
+
+/* == Logo == */
+.sidebar__logo { padding: 26px 20px 22px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.sidebar__logo-brand { font-family: 'DotGothic16', monospace; font-size: 22px; letter-spacing: 0.12em; background: linear-gradient(135deg, var(--vp-accent1), var(--vp-accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: block; margin-bottom: 4px; }
+.sidebar__logo-sub { font-size: 10px; font-weight: 300; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; }
+
+/* == Navigation == */
+.sidebar__section-label { font-family: 'DotGothic16', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--vp-accent3); text-transform: uppercase; padding: 18px 20px 8px; opacity: 0.8; }
+.sidebar__nav { padding: 0 10px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px; cursor: pointer; transition: all 0.18s ease; margin-bottom: 2px; border: 1px solid transparent; font-family: 'DotGothic16', monospace; font-size: 11.5px; letter-spacing: 0.04em; color: var(--text-muted); }
+.nav-item:hover { background: rgba(255,113,206,0.07); border-color: rgba(255,113,206,0.18); color: var(--vp-accent1); }
+.nav-item.active { background: rgba(255,113,206,0.13); border-color: rgba(255,113,206,0.4); color: var(--vp-accent1); box-shadow: inset 0 0 14px rgba(255,113,206,0.08); }
+.nav-item__icon { width: 16px; text-align: center; flex-shrink: 0; font-size: 12px; }
+
+/* == History == */
+.sidebar__history { padding: 0 10px; flex: 1; overflow-y: auto; min-height: 0; }
+.history-item { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 5px; cursor: pointer; transition: background 0.15s; border: 1px solid transparent; margin-bottom: 2px; }
+.history-item:hover { background: rgba(1,205,254,0.07); border-color: rgba(1,205,254,0.15); }
+.history-item__url { flex: 1; font-size: 10px; font-weight: 300; color: var(--vp-accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.history-item__del { color: var(--text-muted); font-size: 11px; cursor: pointer; flex-shrink: 0; padding: 0 2px; line-height: 1; transition: color 0.15s; }
+.history-item__del:hover { color: var(--vp-accent1); }
+.history-empty { font-size: 10px; color: var(--text-muted); text-align: center; padding: 16px 10px; opacity: 0.5; font-weight: 300; }
+
+/* == Theme Switcher == */
+.sidebar__themes { padding: 12px 10px; border-top: 1px solid var(--border-subtle); display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.sidebar__themes-label { font-family: 'DotGothic16', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--text-muted); text-transform: uppercase; flex-shrink: 0; }
+.theme-btn { flex: 1; padding: 5px 4px; border-radius: 4px; border: 1px solid var(--border-subtle); background: var(--bg-input); cursor: pointer; font-family: 'DotGothic16', monospace; font-size: 9px; letter-spacing: 0.06em; color: var(--text-muted); transition: all 0.18s; text-align: center; }
+.theme-btn:hover, .theme-btn.active { background: rgba(185,103,255,0.15); border-color: var(--vp-accent3); color: var(--vp-accent3); }
+
+/* == Footer == */
+.sidebar__footer { padding: 14px 20px; border-top: 1px solid var(--border-subtle); font-size: 10px; color: var(--text-muted); font-weight: 300; letter-spacing: 0.05em; flex-shrink: 0; }
+
+/*--------------------------------------------*/
+/* ========= CONTENT ========= */
+.content { flex: 1; min-width: 0; margin-left: 240px; display: flex; flex-direction: column; transition: margin-left 0.3s; }
+
+/*--------------------------------------------*/
+/* ========= TOPBAR ========= */
+.topbar { background: rgba(13,13,43,0.96); border-bottom: 1px solid var(--border-subtle); padding: 0 28px; height: 54px; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 50; gap: 12px; }
+.topbar__left { display: flex; align-items: center; gap: 12px; }
+.topbar__hamburger { display: none; width: 36px; height: 36px; align-items: center; justify-content: center; background: rgba(255,113,206,0.08); border: 1px solid rgba(255,113,206,0.2); border-radius: 6px; cursor: pointer; flex-direction: column; gap: 5px; flex-shrink: 0; transition: background 0.2s; }
+.topbar__hamburger:hover { background: rgba(255,113,206,0.16); }
+.topbar__hamburger span { display: block; width: 16px; height: 1.5px; background: var(--vp-accent1); border-radius: 1px; transition: all 0.25s; }
+.topbar__title { font-family: 'DotGothic16', monospace; font-size: 14px; letter-spacing: 0.08em; color: var(--text-primary); white-space: nowrap; }
+.topbar__title span { color: var(--vp-accent2); margin-right: 6px; }
+.topbar__badge { font-family: 'DotGothic16', monospace; font-size: 10px; padding: 3px 10px; border-radius: 20px; background: rgba(1,205,254,0.1); border: 1px solid rgba(1,205,254,0.3); color: var(--vp-accent2); letter-spacing: 0.1em; flex-shrink: 0; }
+
+/*--------------------------------------------*/
+/* ========= GLOBAL INPUT (Sticky) ========= */
+.global-input { position: sticky; top: 54px; z-index: 40; padding: 14px 28px 0; background: linear-gradient(180deg, rgba(7,7,26,0.98), rgba(7,7,26,0.75)); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-subtle); }
+.global-input .input-panel { max-width: 800px; margin: 0 auto; animation: fadeUp 0.3s ease both; }
+
+/*--------------------------------------------*/
+/* ========= TAB SYSTEM ========= */
+.tab-container { display: none; flex-direction: column; flex: 1; opacity: 0; }
+.tab-container.active { display: flex; opacity: 1; animation: fadeUp 0.4s ease both; }
+
+/*--------------------------------------------*/
+/* ========= PANELS ========= */
+.panels { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.input-panel { background: var(--bg-panel); border: 1px solid var(--border-glow); border-radius: 12px; overflow: hidden; box-shadow: 0 0 30px rgba(255,113,206,0.05), inset 0 1px 0 rgba(255,255,255,0.03); animation: fadeUp 0.35s ease both; }
+.tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; animation: fadeUp 0.4s 0.06s ease both; }
+.tool-panel { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: 0 0 20px rgba(185,103,255,0.03); }
+.tool-panel:hover { border-color: rgba(185,103,255,0.28); box-shadow: 0 0 24px rgba(185,103,255,0.08); }
+.tool-panel--wide { grid-column: 1 / -1; }
+
+/* == Panel Header == */
+.panel-header { padding: 13px 18px; background: linear-gradient(90deg, rgba(255,113,206,0.07) 0%, transparent 100%); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; }
+.panel-header__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vp-accent1); box-shadow: 0 0 7px var(--vp-accent1); flex-shrink: 0; animation: pulseDot 2.5s ease-in-out infinite; }
+.panel-header__dot--c2 { background: var(--vp-accent2); box-shadow: 0 0 7px var(--vp-accent2); }
+.panel-header__dot--c3 { background: var(--vp-accent3); box-shadow: 0 0 7px var(--vp-accent3); }
+.panel-header__dot--c4 { background: var(--vp-accent4); box-shadow: 0 0 7px var(--vp-accent4); }
+.panel-header__dot--c5 { background: var(--vp-accent5); box-shadow: 0 0 7px var(--vp-accent5); }
+.panel-header__title { font-family: 'DotGothic16', monospace; font-size: 12px; letter-spacing: 0.1em; color: var(--text-primary); flex: 1; }
+.panel-body { padding: 18px; }
+
+/*--------------------------------------------*/
+/* ELEMENTS ///////////////////////////////////*/ 
+.url-input-wrap { display: flex; gap: 8px; align-items: stretch; }
+#shorts-url { flex: 1; min-height: 46px; padding: 11px 14px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--vp-accent2); font-family: 'M PLUS 1p', sans-serif; font-size: 12.5px; font-weight: 400; outline: none; transition: border-color 0.2s, box-shadow 0.2s; word-break: break-all; }
+#shorts-url:focus { border-color: rgba(1,205,254,0.45); box-shadow: 0 0 0 3px rgba(1,205,254,0.07), inset 0 0 10px rgba(1,205,254,0.03); }
+#shorts-url:empty::before { content: attr(placeholder); color: var(--text-muted); font-size: 11.5px; font-weight: 300; }
+
+/* == Buttons == */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-family: 'DotGothic16', monospace; font-size: 11.5px; letter-spacing: 0.07em; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; text-decoration: none; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn--pink { background: rgba(255,113,206,0.12); border-color: rgba(255,113,206,0.35); color: var(--vp-accent1); }
+.btn--pink:hover { background: rgba(255,113,206,0.22); box-shadow: 0 0 18px rgba(255,113,206,0.2); }
+.btn--cyan { background: rgba(1,205,254,0.1); border-color: rgba(1,205,254,0.3); color: var(--vp-accent2); }
+.btn--cyan:hover { background: rgba(1,205,254,0.2); box-shadow: 0 0 18px rgba(1,205,254,0.18); }
+.btn--purple { background: rgba(185,103,255,0.1); border-color: rgba(185,103,255,0.3); color: var(--vp-accent3); }
+.btn--purple:hover { background: rgba(185,103,255,0.2); box-shadow: 0 0 18px rgba(185,103,255,0.18); }
+.btn--mint { background: rgba(5,255,161,0.09); border-color: rgba(5,255,161,0.28); color: var(--vp-accent4); }
+.btn--mint:hover { background: rgba(5,255,161,0.18); box-shadow: 0 0 18px rgba(5,255,161,0.15); }
+.btn--yellow { background: rgba(255,251,150,0.09); border-color: rgba(255,251,150,0.28); color: var(--vp-accent5); }
+.btn--yellow:hover { background: rgba(255,251,150,0.18); box-shadow: 0 0 18px rgba(255,251,150,0.15); }
+.btn--sm { padding: 5px 11px; font-size: 10px; }
+.btn--xs { padding: 4px 9px; font-size: 9.5px; letter-spacing: 0.05em; }
+
+/* == Output Row == */
+.output-row { display: flex; align-items: center; gap: 8px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 9px 13px; min-height: 40px; }
+.output-label { font-family: 'DotGothic16', monospace; font-size: 9.5px; letter-spacing: 0.12em; color: var(--text-label); text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }
+.output-value { flex: 1; font-size: 11.5px; font-weight: 300; color: var(--vp-accent2); word-break: break-all; min-width: 0; }
+.output-value:empty::before { content: '—'; color: var(--text-muted); opacity: 0.35; }
+
+/* == Divider == */
+.section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-subtle), transparent); margin: 12px 0; }
+
+/*--------------------------------------------*/
+/* ========= THUMBNAIL ========= */
+.thumbnail-preview-wrap { margin-top: 12px; border-radius: 8px; overflow: hidden; background: var(--bg-input); border: 1px solid var(--border-subtle); min-height: 52px; display: flex; align-items: center; justify-content: center; position: relative; }
+#thumbnail-preview img { width: 100%; height: auto; display: block; }
+#thumbnail-preview:empty::before, .thumbnail-preview-wrap:empty::before { content: 'NO IMAGE'; font-family: 'DotGothic16', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 0.2em; opacity: 0.3; padding: 20px; }
+.download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.btn-dl { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 10px; background: rgba(5,255,161,0.07); border: 1px solid rgba(5,255,161,0.2); border-radius: 7px; color: var(--vp-accent4); font-family: 'DotGothic16', monospace; font-size: 10.5px; letter-spacing: 0.05em; cursor: pointer; transition: all 0.18s; text-decoration: none; }
+.btn-dl:hover { background: rgba(5,255,161,0.14); box-shadow: 0 0 12px rgba(5,255,161,0.12); transform: translateY(-1px); }
+.quality-tag { font-size: 8.5px; opacity: 0.6; }
+
+/*--------------------------------------------*/
+/* ========= VIDEO PREVIEW ========= */
+#video-preview { margin-top: 10px; border-radius: 8px; overflow: hidden; background: var(--bg-input); border: 1px solid var(--border-subtle); }
+#video-preview iframe { display: block; width: 100%; }
+#video-preview:empty { min-height: 44px; }
+
+/*--------------------------------------------*/
+/* ========= VIDEO INFO PANEL ========= */
+.video-info-card { display: none; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; gap: 12px; align-items: flex-start; margin-top: 12px; }
+.video-info-card.visible { display: flex; }
+.video-info__thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: var(--bg-panel); }
+.video-info__body { flex: 1; min-width: 0; }
+.video-info__title { font-size: 12px; font-weight: 500; color: var(--text-primary); line-height: 1.4; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video-info__meta { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.video-info__meta-item { font-size: 10.5px; font-weight: 300; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+.video-info__meta-item strong { color: var(--vp-accent2); font-weight: 400; }
+.video-info__loading { font-family: 'DotGothic16', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; padding: 10px 0; }
+
+/*--------------------------------------------*/
+/* ========= QR CODE ========= */
+.qr-section { margin-top: 12px; }
+.qr-wrap { display: inline-block; padding: 10px; background: #ffffff; border-radius: 8px; border: 2px solid var(--border-subtle); }
+#qr-output:empty { display: none; }
+.qr-target-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+.qr-target-btn { padding: 5px 12px; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-muted); font-family: 'DotGothic16', monospace; font-size: 10px; letter-spacing: 0.07em; cursor: pointer; transition: all 0.18s; }
+.qr-target-btn:hover, .qr-target-btn.active { background: rgba(185,103,255,0.15); border-color: var(--vp-accent3); color: var(--vp-accent3); }
+
+/*--------------------------------------------*/
+/* ========= TIMESTAMP URL ========= */
+.timestamp-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.ts-input-wrap { display: flex; gap: 6px; align-items: center; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 12px; flex: 1; }
+.ts-input-wrap label { font-family: 'DotGothic16', monospace; font-size: 9.5px; letter-spacing: 0.1em; color: var(--text-label); text-transform: uppercase; white-space: nowrap; }
+.ts-field { width: 52px; background: transparent; border: none; outline: none; color: var(--vp-accent4); font-family: 'DotGothic16', monospace; font-size: 13px; letter-spacing: 0.05em; text-align: center; }
+.ts-sep { color: var(--text-muted); font-family: 'DotGothic16', monospace; font-size: 14px; }
+
+/*--------------------------------------------*/
+/* ========= BULK CONVERT ========= */
+.bulk-textarea { width: 100%; min-height: 100px; padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--vp-accent2); font-family: 'M PLUS 1p', sans-serif; font-size: 11.5px; font-weight: 300; line-height: 1.7; outline: none; resize: vertical; transition: border-color 0.2s; margin-bottom: 10px; }
+.bulk-textarea:focus { border-color: rgba(1,205,254,0.4); }
+.bulk-textarea::placeholder { color: var(--text-muted); opacity: 0.5; font-size: 11px; }
+.bulk-result-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+.bulk-result-table th { font-family: 'DotGothic16', monospace; font-size: 9.5px; letter-spacing: 0.1em; color: var(--text-label); text-transform: uppercase; text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
+.bulk-result-table td { padding: 7px 10px; border-bottom: 1px solid rgba(185,103,255,0.07); color: var(--vp-accent2); font-weight: 300; font-size: 11px; word-break: break-all; }
+.bulk-result-table tr:last-child td { border-bottom: none; }
+.bulk-result-table tr:hover td { background: rgba(185,103,255,0.04); }
+.bulk-type-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-family: 'DotGothic16', monospace; font-size: 9px; letter-spacing: 0.07em; background: rgba(1,205,254,0.1); color: var(--vp-accent2); border: 1px solid rgba(1,205,254,0.2); }
+.bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+/*--------------------------------------------*/
+/* ========= EMBED CODE ========= */
+.embed-options { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.embed-option-label { font-family: 'DotGothic16', monospace; font-size: 9.5px; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+.embed-code-block { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; font-family: 'M PLUS 1p', monospace; font-size: 11px; font-weight: 300; color: var(--vp-accent4); line-height: 1.6; white-space: pre-wrap; word-break: break-all; min-height: 60px; margin-bottom: 10px; position: relative; }
+.embed-code-block:empty::before { content: 'URLを入力して生成してください'; color: var(--text-muted); opacity: 0.4; font-size: 11px; }
+.embed-size-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.embed-size-input { width: 72px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 6px 10px; color: var(--vp-accent4); font-family: 'DotGothic16', monospace; font-size: 12px; text-align: center; outline: none; }
+.embed-size-sep { color: var(--text-muted); font-family: 'DotGothic16', monospace; }
+
+/*--------------------------------------------*/
+/* ========= TOAST NOTIFICATION ========= */
+#toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 10px; background: var(--bg-panel); border: 1px solid var(--border-glow); box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(255,113,206,0.1); font-family: 'DotGothic16', monospace; font-size: 12px; letter-spacing: 0.06em; color: var(--text-primary); pointer-events: auto; animation: toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both; backdrop-filter: blur(8px); min-width: 200px; max-width: 320px; }
+.toast.removing { animation: toastOut 0.25s ease both; }
+.toast__icon { font-size: 14px; flex-shrink: 0; }
+.toast__msg { flex: 1; }
+.toast--success { border-color: rgba(5,255,161,0.4); }
+.toast--success .toast__icon { color: var(--vp-accent4); }
+.toast--error { border-color: rgba(255,113,206,0.5); }
+.toast--error .toast__icon { color: var(--vp-accent1); }
+.toast--info { border-color: rgba(1,205,254,0.4); }
+.toast--info .toast__icon { color: var(--vp-accent2); }
+
+/*--------------------------------------------*/
+/* ========= MOBILE OVERLAY ========= */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 99; backdrop-filter: blur(3px); }
+
+/*--------------------------------------------*/
+/* ========= FOOTER ========= */
+.footer { padding: 14px 28px; border-top: 1px solid var(--border-subtle); font-size: 10.5px; font-weight: 300; color: var(--text-muted); letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px; }
+.footer::before { content: '◈'; color: var(--vp-accent3); font-size: 11px; opacity: 0.6; }
+
+/*--------------------------------------------*/
+/* ========= ANIMATIONS ========= */
+@keyframes pulseDot { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+/*--------------------------------------------*/
+/* ========= RESPONSIVE ========= */
+@media (max-width: 900px) { .tools-grid { grid-template-columns: 1fr; } .tool-panel--wide { grid-column: 1; } }
+@media (max-width: 700px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .sidebar-overlay { display: block; opacity: 0; pointer-events: none; transition: opacity 0.3s; } .sidebar-overlay.open { opacity: 1; pointer-events: auto; } .content { margin-left: 0; } .topbar__hamburger { display: flex; } .panels { padding: 16px; } .topbar { padding: 0 14px; } .global-input { padding: 12px 16px 0; } .download-grid { grid-template-columns: 1fr 1fr; } #toast-container { bottom: 14px; right: 14px; left: 14px; } .toast { min-width: 0; max-width: 100%; } }
+</style></head><body id="HOME">
+<!-- ================ TOAST CONTAINER ================ -->
+<div id="toast-container"></div>
+
+<!-- ================ START - MAIN WRAPPER ================ -->
+<div class="layout">
+
+<!-- ================ START - SIDEBAR ================ -->
+<aside class="sidebar" id="sidebar">
+  <!-- START - Logo -->
+  <div class="sidebar__logo">
+    <span class="sidebar__logo-brand">TORIAINA WORKS</span>
+    <span class="sidebar__logo-sub">YouTube Tools v2</span>
+  </div><!-- END - Logo -->
+  <!-- ========= Navigation ========= -->
+  <div class="sidebar__section-label">TOOLS</div>
+  <nav class="sidebar__nav" id="main-nav">
+    <a class="nav-item active" data-tab="tab-input"><span class="nav-item__icon">↓</span> URL入力 / 動画情報</a>
+    <a class="nav-item" data-tab="tab-convert"><span class="nav-item__icon">⇄</span> URL変換</a>
+    <a class="nav-item" data-tab="tab-thumbnail"><span class="nav-item__icon">◫</span> サムネイル</a>
+    <a class="nav-item" data-tab="tab-qr"><span class="nav-item__icon">⊞</span> QRコード</a>
+    <a class="nav-item" data-tab="tab-timestamp"><span class="nav-item__icon">⏱</span> タイムスタンプURL</a>
+    <a class="nav-item" data-tab="tab-bulk"><span class="nav-item__icon">≡</span> 一括変換</a>
+    <a class="nav-item" data-tab="tab-embed"><span class="nav-item__icon">‹›</span> 埋め込みコード</a>
+    <a class="nav-item" data-tab="tab-video"><span class="nav-item__icon">▣</span> 動画プレビュー</a>
+  </nav><!-- END - Navigation -->
+  <!-- ========= History ========= -->
+  <div class="sidebar__section-label">履歴</div>
+  <div class="sidebar__history" id="history-list">
+    <div class="history-empty" id="history-empty">履歴なし</div>
+  </div><!-- END - History -->
+  <!-- START - Theme Switcher -->
+  <div class="sidebar__themes">
+    <span class="sidebar__themes-label">THEME</span>
+    <button class="theme-btn active" data-theme="vaporwave">VP</button>
+    <button class="theme-btn" data-theme="mono">MONO</button>
+    <button class="theme-btn" data-theme="hc">HC</button>
+  </div><!-- END - Theme Switcher -->
+  <!-- START - Footer -->
+  <div class="sidebar__footer">© <span class="cur-year">2025</span> KNOKTR<br>YouTube URL コンバーター</div><!-- END - Footer -->
+</aside><!-- ================ END - SIDEBAR ================ -->
+
+<!-- ================ START - CONTENT ================ -->
+<div class="content" id="main-content">
+  <!-- ========= START - TOPBAR ========= -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <div class="topbar__hamburger" id="hamburger" role="button" aria-label="メニュー"><span></span><span></span><span></span></div>
+      <h1 class="topbar__title">YouTube Media Utility</h1>
+    </div>
+    <span class="topbar__badge">v2.0</span>
+  </header><!-- ========= END - TOPBAR ========= -->
+  <!-- ========= START - GLOBAL INPUT ========= -->
+  <div class="global-input">
+    <div class="input-panel">
+      <div class="panel-header">
+        <div class="panel-header__dot"></div>
+        <span class="panel-header__title">URL 入力</span>
+      </div>
+      <div class="panel-body">
+        <div class="url-input-wrap">
+          <p id="shorts-url" contenteditable="true" placeholder="https://youtube.com/shorts/XXXXXXXXXXX"></p>
+          <a href="#" id="paste-shorts-url" class="btn btn--pink">⌘ 貼り付け</a>
+        </div>
+      </div>
+    </div>
+  </div><!-- ========= END - GLOBAL INPUT ========= -->
+  <!-- ========= TAB: INPUT ========= -->
+  <div class="tab-container active" id="tab-input">
+    <div class="panels">
+      <!-- ============ -->
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c2"></div>
+          <span class="panel-header__title">動画情報</span>
+        </div>
+        <div class="panel-body">
+          <a href="#" id="fetch-info-btn" class="btn btn--cyan" style="margin-bottom:12px">◎ 動画情報を取得</a>
+          <div id="video-info-card" class="video-info-card">
+            <img id="info-thumb" class="video-info__thumb" src="" alt="">
+            <div class="video-info__body">
+              <div id="info-title" class="video-info__title"></div>
+              <div class="video-info__meta">
+                <div class="video-info__meta-item">Ch: <strong id="info-channel"></strong></div>
+                <div class="video-info__meta-item">投稿: <strong id="info-date"></strong></div>
+              </div>
+            </div>
+          </div>
+          <div id="info-loading" class="video-info__loading" style="display:none">LOADING...</div>
+          <div id="info-error" style="display:none;margin-top:8px;font-size:11px;color:var(--vp-accent1);font-family:'DotGothic16',monospace;letter-spacing:.06em;"></div>
+        </div>
+      </div><!-- ============ -->
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: INPUT ========= -->
+  <!-- ========= TAB: CONVERT ========= -->
+  <div class="tab-container" id="tab-convert">
+    <div class="panels">
+      <div class="tools-grid">
+        <!-- ============ -->
+        <div class="tool-panel">
+          <div class="panel-header">
+            <div class="panel-header__dot panel-header__dot--c2"></div>
+            <span class="panel-header__title">通常URL 変換</span>
+          </div>
+          <div class="panel-body">
+            <a href="#" id="convert-to-normal" class="btn btn--cyan" style="margin-bottom:12px">⇄ 通常URLに変換</a>
+            <div class="output-row">
+              <span class="output-label">URL</span>
+              <span id="normal-url" class="output-value"></span>
+              <a href="#" id="copy-normal-url" class="btn btn--pink btn--xs">COPY</a>
+            </div>
+          </div>
+        </div><!-- ============ -->
+        <!-- ============ -->
+        <div class="tool-panel">
+          <div class="panel-header">
+            <div class="panel-header__dot"></div>
+            <span class="panel-header__title">Shorts URL 変換</span>
+          </div>
+          <div class="panel-body">
+            <a href="#" id="convert-to-shorts" class="btn btn--pink" style="margin-bottom:12px">▶ Shorts URLに変換</a>
+            <div class="output-row">
+              <span class="output-label">URL</span>
+              <span id="shorts-url-output" class="output-value"></span>
+              <a href="#" id="copy-shorts-url" class="btn btn--pink btn--xs">COPY</a>
+            </div>
+          </div>
+        </div><!-- ============ -->
+        <!-- ============ -->
+        <div class="tool-panel">
+          <div class="panel-header">
+            <div class="panel-header__dot panel-header__dot--c4"></div>
+            <span class="panel-header__title">短縮 URL</span>
+          </div>
+          <div class="panel-body">
+            <a href="#" id="get-short-url" class="btn btn--mint" style="margin-bottom:12px">⌁ 共有用URLを取得</a>
+            <div class="output-row">
+              <span class="output-label">URL</span>
+              <span id="short-url" class="output-value"></span>
+              <a href="#" id="copy-short-url" class="btn btn--pink btn--xs">COPY</a>
+            </div>
+          </div>
+        </div><!-- ============ -->
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: CONVERT ========= -->
+  <!-- ========= TAB: THUMBNAIL ========= -->
+  <div class="tab-container" id="tab-thumbnail">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c3"></div>
+          <span class="panel-header__title">サムネイル</span>
+        </div>
+        <div class="panel-body">
+          <a href="#" id="get-thumbnail" class="btn btn--purple" style="margin-bottom:12px">◫ サムネイルを取得</a>
+          <div class="output-row" style="margin-bottom:12px">
+            <span class="output-label">URL</span>
+            <span id="thumbnail-url" class="output-value"></span>
+            <a href="#" id="copy-thumbnail-url" class="btn btn--pink btn--xs">COPY</a>
+          </div>
+          <div class="thumbnail-preview-wrap"><div id="thumbnail-preview"></div></div>
+          <div class="section-divider"></div>
+          <div style="font-family:'DotGothic16',monospace;font-size:9.5px;letter-spacing:.15em;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;">DOWNLOAD</div>
+          <div class="download-grid">
+            <a href="#" id="download-thumbnail-sd" class="btn-dl">↓ SD <span class="quality-tag">120×90</span></a>
+            <a href="#" id="download-thumbnail-mq" class="btn-dl">↓ MQ <span class="quality-tag">320×180</span></a>
+            <a href="#" id="download-thumbnail-hq" class="btn-dl">↓ HQ <span class="quality-tag">480×360</span></a>
+            <a href="#" id="download-thumbnail-maxres" class="btn-dl">↓ MaxRes <span class="quality-tag">1280×720</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: THUMBNAIL ========= -->
+  <!-- ========= TAB: QR ========= -->
+  <div class="tab-container" id="tab-qr">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c5"></div>
+          <span class="panel-header__title">QRコード 生成</span>
+        </div>
+        <div class="panel-body">
+          <div style="margin-bottom:10px;">
+            <div style="font-family:'DotGothic16',monospace;font-size:9.5px;letter-spacing:.15em;color:var(--text-muted);text-transform:uppercase;margin-bottom:7px;">対象URL</div>
+            <div class="qr-target-row">
+              <button class="qr-target-btn active" data-qr-target="normal">通常URL</button>
+              <button class="qr-target-btn" data-qr-target="shorts">Shorts URL</button>
+              <button class="qr-target-btn" data-qr-target="short">短縮URL</button>
+            </div>
+          </div>
+          <a href="#" id="generate-qr" class="btn btn--yellow" style="margin-bottom:14px">⊞ QRコードを生成</a>
+          <div class="qr-section">
+            <div class="qr-wrap" id="qr-output"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: QR ========= -->
+  <!-- ========= TAB: TIMESTAMP ========= -->
+  <div class="tab-container" id="tab-timestamp">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c4"></div>
+          <span class="panel-header__title">タイムスタンプ付き URL</span>
+        </div>
+        <div class="panel-body">
+          <div style="margin-bottom:12px;">
+            <div style="font-family:'DotGothic16',monospace;font-size:9.5px;letter-spacing:.15em;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;">開始時間</div>
+            <div class="ts-input-wrap" style="max-width:260px;margin-bottom:10px;">
+              <label>H</label>
+              <input type="number" class="ts-field" id="ts-h" min="0" max="23" value="0" placeholder="0">
+              <span class="ts-sep">:</span>
+              <label>M</label>
+              <input type="number" class="ts-field" id="ts-m" min="0" max="59" value="0" placeholder="0">
+              <span class="ts-sep">:</span>
+              <label>S</label>
+              <input type="number" class="ts-field" id="ts-s" min="0" max="59" value="0" placeholder="0">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <a href="#" id="gen-ts-normal" class="btn btn--cyan">⇄ 通常URL+t</a>
+            <a href="#" id="gen-ts-shorts" class="btn btn--pink">▶ Shorts URL+t</a>
+          </div>
+          <div class="output-row">
+            <span class="output-label">URL</span>
+            <span id="ts-output" class="output-value"></span>
+            <a href="#" id="copy-ts-url" class="btn btn--pink btn--xs">COPY</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: TIMESTAMP ========= -->
+  <!-- ========= TAB: BULK ========= -->
+  <div class="tab-container" id="tab-bulk">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c2"></div>
+          <span class="panel-header__title">一括 URL 変換</span>
+        </div>
+        <div class="panel-body">
+          <textarea id="bulk-input" class="bulk-textarea" placeholder="1行に1つのURLを貼り付けてください&#10;https://youtube.com/shorts/XXXXXXXXX&#10;https://www.youtube.com/watch?v=XXXXXXXXX&#10;..."></textarea>
+          <div class="bulk-actions">
+            <a href="#" id="bulk-convert" class="btn btn--cyan">≡ 一括変換</a>
+            <a href="#" id="bulk-copy-csv" class="btn btn--mint btn--sm">CSV コピー</a>
+            <a href="#" id="bulk-clear" class="btn btn--sm" style="background:rgba(255,113,206,0.07);border-color:rgba(255,113,206,0.2);color:var(--text-muted);">クリア</a>
+          </div>
+          <div id="bulk-result" style="overflow-x:auto;"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: BULK ========= -->
+  <!-- ========= TAB: EMBED ========= -->
+  <div class="tab-container" id="tab-embed">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c3"></div>
+          <span class="panel-header__title">埋め込みコード 生成</span>
+        </div>
+        <div class="panel-body">
+          <div class="embed-options">
+            <span class="embed-option-label">サイズ:</span>
+            <div class="embed-size-row">
+              <input type="number" id="embed-w" class="embed-size-input" value="560" min="100" max="1920">
+              <span class="embed-size-sep">×</span>
+              <input type="number" id="embed-h" class="embed-size-input" value="315" min="100" max="1080">
+            </div>
+          </div>
+          <div class="embed-options" style="margin-bottom:12px;">
+            <span class="embed-option-label">タイプ:</span>
+            <button class="qr-target-btn active" data-embed="normal">通常</button>
+            <button class="qr-target-btn" data-embed="shorts">Shorts</button>
+            <button class="qr-target-btn" data-embed="nocookie">プライバシー</button>
+          </div>
+          <a href="#" id="gen-embed" class="btn btn--purple" style="margin-bottom:12px">‹› コードを生成</a>
+          <div id="embed-code" class="embed-code-block"></div>
+          <a href="#" id="copy-embed" class="btn btn--pink btn--sm">COPY CODE</a>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2025</span> KNOKTR — YouTube Shorts URL コンバーター</footer>
+  </div><!-- ========= END - TAB: EMBED ========= -->
+  <!-- ========= TAB: VIDEO PREVIEW ========= -->
+  <div class="tab-container" id="tab-video">
+    <div class="panels">
+      <div class="tool-panel">
+        <div class="panel-header">
+          <div class="panel-header__dot panel-header__dot--c5"></div>
+          <span class="panel-header__title">動画 プレビュー</span>
+        </div>
+        <div class="panel-body">
+          <a href="#" id="show-video-preview" class="btn btn--yellow" style="margin-bottom:12px">▣ プレビューを表示</a>
+          <div id="video-preview"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">© <span class="cur-year">2026</span> KnoKtr from TORIAINA WORKS</footer>
+  </div><!-- ========= END - TAB: VIDEO PREVIEW ========= -->
+</div><!-- ================ END - CONTENT ================ -->
+</div><!-- ================ END - MAIN WRAPPER ================ -->
+
+<!-- ================ JAVASCRIPT ================ -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* ========= YEAR ========= */
+  document.querySelectorAll('.cur-year').forEach(el => el.textContent = new Date().getFullYear());
+  /* ========= ELEMENTS ========= */
+  const shortsUrlInput = document.getElementById('shorts-url');
+  const normalUrlOutput = document.getElementById('normal-url');
+  const shortsUrlOutput = document.getElementById('shorts-url-output');
+  const thumbnailUrlOutput = document.getElementById('thumbnail-url');
+  const thumbnailPreview = document.getElementById('thumbnail-preview');
+  const shortUrlOutput = document.getElementById('short-url');
+  const videoPreview = document.getElementById('video-preview');
+  /* ========= HELPERS ========= */
+  const getVideoId = (url) => {
+    if (!url) return null;
+    try {
+      let m;
+      m = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/); if (m) return m[1];
+      m = url.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/); if (m) return m[1];
+      m = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/); if (m) return m[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(url.trim())) return url.trim();
+    } catch(e) {}
+    return null;
+  };
+  const getNormalUrl = (url) => { const id = getVideoId(url); return id ? `https://www.youtube.com/watch?v=${id}` : null; };
+  const getShortsUrl = (url) => { const id = getVideoId(url); return id ? `https://www.youtube.com/shorts/${id}` : null; };
+  const getShortUrl = (url) => { const id = getVideoId(url); return id ? `https://youtu.be/${id}` : null; };
+  const getThumbnailUrl = (url, q='hq') => {
+    const id = getVideoId(url);
+    if (!id) return null;
+    const map = { sd:'default', mq:'mqdefault', hq:'hqdefault', maxres:'maxresdefault' };
+    return `https://img.youtube.com/vi/${id}/${map[q]||'hqdefault'}.jpg`;
+  };
+  const getInputUrl = () => shortsUrlInput.textContent.trim();
+  /* ========= TOAST ========= */
+  const toastContainer = document.getElementById('toast-container');
+  const showToast = (msg, type='success') => {
+    const icons = { success:'✦', error:'✕', info:'◎' };
+    const t = document.createElement('div');
+    t.className = `toast toast--${type}`;
+    t.innerHTML = `<span class="toast__icon">${icons[type]||'✦'}</span><span class="toast__msg">${msg}</span>`;
+    toastContainer.appendChild(t);
+    setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 260); }, 2800);
+  };
+  /* ========= CLIPBOARD ========= */
+  const copyText = async (text, label='') => {
+    if (!text) { showToast('コピーするURLがありません', 'error'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showToast(label ? `${label} をコピーしました` : 'コピーしました', 'success');
+    } catch(e) { showToast('コピーに失敗しました', 'error'); }
+  };
+  /* ========= HISTORY ========= */
+  const HIST_KEY = 'knoktr_history';
+  const getHistory = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch(e){return[];} };
+  const saveHistory = (h) => { try { localStorage.setItem(HIST_KEY, JSON.stringify(h)); } catch(e){} };
+  const renderHistory = () => {
+    const list = document.getElementById('history-list');
+    const empty = document.getElementById('history-empty');
+    const h = getHistory();
+    list.querySelectorAll('.history-item').forEach(el => el.remove());
+    if (h.length === 0) { empty.style.display = ''; return; }
+    empty.style.display = 'none';
+    h.slice(0, 20).forEach((url, i) => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const vid = getVideoId(url) || url;
+      item.innerHTML = `<span class="history-item__url" title="${url}">${vid}</span><span class="history-item__del" data-i="${i}" title="削除">✕</span>`;
+      item.querySelector('.history-item__url').addEventListener('click', () => { shortsUrlInput.textContent = url; autoThumb(); switchTab('tab-input'); closeSidebar(); });
+      item.querySelector('.history-item__del').addEventListener('click', (e) => { e.stopPropagation(); const h2 = getHistory(); h2.splice(i,1); saveHistory(h2); renderHistory(); });
+      list.insertBefore(item, empty);
+    });
+  };
+  const addHistory = (url) => {
+    if (!url || !getVideoId(url)) return;
+    let h = getHistory().filter(u => u !== url);
+    h.unshift(url);
+    if (h.length > 30) h = h.slice(0, 30);
+    saveHistory(h); renderHistory();
+  };
+  renderHistory();
+  /* ========= AUTO THUMBNAIL ========= */
+  const autoThumb = () => {
+    const url = getInputUrl();
+    if (!url) { thumbnailPreview.innerHTML = ''; return; }
+    const t = getThumbnailUrl(url);
+    if (t) thumbnailPreview.innerHTML = `<img src="${t}" alt="サムネイル" style="max-width:100%">`;
+    else thumbnailPreview.innerHTML = '';
+  };
+  shortsUrlInput.addEventListener('input', autoThumb);
+  /* ========= PASTE ========= */
+  document.getElementById('paste-shorts-url').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      const text = await navigator.clipboard.readText();
+      shortsUrlInput.textContent = text.trim();
+      autoThumb(); addHistory(text.trim());
+      showToast('貼り付けました', 'info');
+    } catch { showToast('クリップボードの読み取りに失敗しました', 'error'); }
+  });
+  /* ========= VIDEO INFO ========= */
+  const applyVideoInfo = ({ title, channel, thumb, id, isFallback }) => {
+    document.getElementById('info-thumb').src = thumb || getThumbnailUrl(`https://www.youtube.com/watch?v=${id}`, 'mq');
+    document.getElementById('info-title').textContent = title || '—';
+    document.getElementById('info-channel').textContent = channel || '—';
+    document.getElementById('info-date').textContent = isFallback ? `ID: ${id} (情報取得制限)` : `ID: ${id}`;
+    document.getElementById('video-info-card').classList.add('visible');
+  };
+  document.getElementById('fetch-info-btn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const id = getVideoId(url);
+    if (!id) { showToast('有効なYouTube URLを入力してください', 'error'); return; }
+    const card = document.getElementById('video-info-card');
+    const loading = document.getElementById('info-loading');
+    const errEl = document.getElementById('info-error');
+    card.classList.remove('visible'); loading.style.display = ''; errEl.style.display = 'none';
+    addHistory(url);
+    try {
+      const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`;
+      const res = await fetch(oembedUrl);
+      if (!res.ok) throw new Error('oEmbed failed');
+      const data = await res.json();
+      applyVideoInfo({ title: data.title, channel: data.author_name, thumb: data.thumbnail_url, id: id, isFallback: false });
+      showToast('動画情報を取得しました', 'success');
+    } catch (err1) {
+      try {
+        const noembedUrl = `https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`;
+        const res = await fetch(noembedUrl);
+        if (!res.ok) throw new Error('noembed failed');
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        applyVideoInfo({ title: data.title, channel: data.author_name, thumb: data.thumbnail_url, id: id, isFallback: false });
+        showToast('動画情報を取得しました (fallback)', 'success');
+      } catch (err2) {
+        applyVideoInfo({ title: '動画情報を取得できません', channel: 'CORS制限または非公開動画', thumb: null, id: id, isFallback: true });
+        errEl.textContent = '動画情報の取得に失敗しました（CORS制限・非公開・削除済みの可能性があります）';
+        errEl.style.display = '';
+        showToast('取得に失敗しました（フォールバック表示）', 'error');
+      }
+    } finally { loading.style.display = 'none'; }
+  });
+  /* ========= CONVERT ========= */
+  document.getElementById('convert-to-normal').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const r = getNormalUrl(url);
+    normalUrlOutput.textContent = r || '無効なYouTube URLです';
+    if (r) { addHistory(url); showToast('通常URLに変換しました', 'success'); } else showToast('無効なURLです', 'error');
+  });
+  document.getElementById('convert-to-shorts').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const r = getShortsUrl(url);
+    shortsUrlOutput.textContent = r || '無効なYouTube URLです';
+    if (r) { addHistory(url); showToast('Shorts URLに変換しました', 'success'); } else showToast('無効なURLです', 'error');
+  });
+  document.getElementById('get-short-url').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const r = getShortUrl(url);
+    shortUrlOutput.textContent = r || '無効なYouTube URLです';
+    if (r) { addHistory(url); showToast('短縮URLを生成しました', 'success'); } else showToast('無効なURLです', 'error');
+  });
+  /* ========= COPY BUTTONS ========= */
+  document.getElementById('copy-normal-url').addEventListener('click', (e) => { e.preventDefault(); copyText(normalUrlOutput.textContent, '通常URL'); });
+  document.getElementById('copy-shorts-url').addEventListener('click', (e) => { e.preventDefault(); copyText(shortsUrlOutput.textContent, 'Shorts URL'); });
+  document.getElementById('copy-short-url').addEventListener('click', (e) => { e.preventDefault(); copyText(shortUrlOutput.textContent, '短縮URL'); });
+  document.getElementById('copy-thumbnail-url').addEventListener('click', (e) => { e.preventDefault(); copyText(thumbnailUrlOutput.textContent, 'サムネイルURL'); });
+  /* ========= THUMBNAIL ========= */
+  document.getElementById('get-thumbnail').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const t = getThumbnailUrl(url);
+    if (t) { thumbnailUrlOutput.textContent = t; thumbnailPreview.innerHTML = `<img src="${t}" alt="サムネイル" style="max-width:100%">`; addHistory(url); showToast('サムネイルを取得しました', 'success'); }
+    else showToast('無効なURLです', 'error');
+  });
+  const dlThumb = (q) => {
+    const id = getVideoId(getInputUrl());
+    if (!id) { showToast('有効なYouTube URLを入力してください', 'error'); return; }
+    const url = getThumbnailUrl('https://www.youtube.com/watch?v='+id, q);
+    const img = new Image();
+    img.onload = () => { const a = document.createElement('a'); a.href = url; a.download = `thumbnail_${id}_${q}.jpg`; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast(`${q.toUpperCase()} サムネイルをダウンロード`, 'success'); };
+    img.onerror = () => showToast(`${q}画質サムネイルは利用できません`, 'error');
+    img.src = url;
+  };
+  document.getElementById('download-thumbnail-sd').addEventListener('click', (e) => { e.preventDefault(); dlThumb('sd'); });
+  document.getElementById('download-thumbnail-mq').addEventListener('click', (e) => { e.preventDefault(); dlThumb('mq'); });
+  document.getElementById('download-thumbnail-hq').addEventListener('click', (e) => { e.preventDefault(); dlThumb('hq'); });
+  document.getElementById('download-thumbnail-maxres').addEventListener('click', (e) => { e.preventDefault(); dlThumb('maxres'); });
+  /* ========= QR CODE ========= */
+  let qrTarget = 'normal';
+  document.querySelectorAll('[data-qr-target]').forEach(btn => {
+    btn.addEventListener('click', () => { document.querySelectorAll('[data-qr-target]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); qrTarget = btn.dataset.qrTarget; });
+  });
+  document.getElementById('generate-qr').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl();
+    let target;
+    if (qrTarget === 'normal') target = getNormalUrl(url);
+    if (qrTarget === 'shorts') target = getShortsUrl(url);
+    if (qrTarget === 'short') target = getShortUrl(url);
+    if (!target) { showToast('有効なYouTube URLを入力してください', 'error'); return; }
+    const out = document.getElementById('qr-output');
+    out.innerHTML = '';
+    try { new QRCode(out, { text: target, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); addHistory(url); showToast('QRコードを生成しました', 'success'); }
+    catch(err) { showToast('QRコード生成に失敗しました', 'error'); }
+  });
+  /* ========= TIMESTAMP URL ========= */
+  const getTsSeconds = () => {
+    const h = parseInt(document.getElementById('ts-h').value) || 0;
+    const m = parseInt(document.getElementById('ts-m').value) || 0;
+    const s = parseInt(document.getElementById('ts-s').value) || 0;
+    return h * 3600 + m * 60 + s;
+  };
+  document.getElementById('gen-ts-normal').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const id = getVideoId(url);
+    if (!id) { showToast('有効なURLを入力してください', 'error'); return; }
+    const t = getTsSeconds();
+    const result = `https://www.youtube.com/watch?v=${id}&t=${t}`;
+    document.getElementById('ts-output').textContent = result;
+    addHistory(url); showToast('タイムスタンプURL生成しました', 'success');
+  });
+  document.getElementById('gen-ts-shorts').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const id = getVideoId(url);
+    if (!id) { showToast('有効なURLを入力してください', 'error'); return; }
+    const t = getTsSeconds();
+    const result = `https://www.youtube.com/shorts/${id}?t=${t}`;
+    document.getElementById('ts-output').textContent = result;
+    addHistory(url); showToast('タイムスタンプURL生成しました', 'success');
+  });
+  document.getElementById('copy-ts-url').addEventListener('click', (e) => { e.preventDefault(); copyText(document.getElementById('ts-output').textContent, 'タイムスタンプURL'); });
+  /* ========= BULK CONVERT ========= */
+  let bulkData = [];
+  document.getElementById('bulk-convert').addEventListener('click', (e) => {
+    e.preventDefault();
+    const lines = document.getElementById('bulk-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) { showToast('URLを入力してください', 'error'); return; }
+    bulkData = lines.map(url => { const id = getVideoId(url); return { original: url, id: id || '—', normal: id ? `https://www.youtube.com/watch?v=${id}` : '—', shorts: id ? `https://www.youtube.com/shorts/${id}` : '—', short: id ? `https://youtu.be/${id}` : '—' }; });
+    lines.forEach(url => getVideoId(url) && addHistory(url));
+    const result = document.getElementById('bulk-result');
+    result.innerHTML = `<table class="bulk-result-table"><thead><tr><th>入力</th><th>Video ID</th><th>通常URL</th><th>Shorts</th><th>短縮</th></tr></thead><tbody>${bulkData.map(r => `<tr><td style="max-width:130px">${r.original.slice(0,40)}${r.original.length>40?'…':''}</td><td><span class="bulk-type-tag">${r.id}</span></td><td style="max-width:180px">${r.normal.slice(0,45)}${r.normal.length>45?'…':''}</td><td>${r.shorts.slice(0,45)}${r.shorts.length>45?'…':''}</td><td>${r.short}</td></tr>`).join('')}</tbody></table>`;
+    showToast(`${lines.length}件 変換しました`, 'success');
+  });
+  document.getElementById('bulk-copy-csv').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!bulkData.length) { showToast('先に変換してください', 'error'); return; }
+    const header = '入力URL,VideoID,通常URL,ShortsURL,短縮URL';
+    const rows = bulkData.map(r => `"${r.original}","${r.id}","${r.normal}","${r.shorts}","${r.short}"`);
+    copyText([header, ...rows].join('\n'), 'CSVデータ');
+  });
+  document.getElementById('bulk-clear').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('bulk-input').value = ''; document.getElementById('bulk-result').innerHTML = ''; bulkData = []; showToast('クリアしました', 'info'); });
+  /* ========= EMBED CODE ========= */
+  let embedType = 'normal';
+  document.querySelectorAll('[data-embed]').forEach(btn => {
+    btn.addEventListener('click', () => { document.querySelectorAll('[data-embed]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); embedType = btn.dataset.embed; });
+  });
+  document.getElementById('gen-embed').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const id = getVideoId(url);
+    if (!id) { showToast('有効なURLを入力してください', 'error'); return; }
+    const w = document.getElementById('embed-w').value || 560;
+    const h = document.getElementById('embed-h').value || 315;
+    let src;
+    if (embedType === 'shorts') src = `https://www.youtube.com/embed/${id}`;
+    else if (embedType === 'nocookie') src = `https://www.youtube-nocookie.com/embed/${id}`;
+    else src = `https://www.youtube.com/embed/${id}`;
+    const code = `<iframe\n  width="${w}"\n  height="${h}"\n  src="${src}"\n  title="YouTube video player"\n  frameborder="0"\n  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"\n  allowfullscreen\n></iframe>`;
+    document.getElementById('embed-code').textContent = code;
+    addHistory(url); showToast('埋め込みコードを生成しました', 'success');
+  });
+  document.getElementById('copy-embed').addEventListener('click', (e) => { e.preventDefault(); copyText(document.getElementById('embed-code').textContent, '埋め込みコード'); });
+  /* ========= VIDEO PREVIEW ========= */
+  document.getElementById('show-video-preview').addEventListener('click', (e) => {
+    e.preventDefault();
+    const url = getInputUrl(); const id = getVideoId(url);
+    if (id) { videoPreview.innerHTML = `<iframe width="100%" height="280" src="https://www.youtube.com/embed/${id}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`; addHistory(url); showToast('動画プレビューを表示しました', 'info'); }
+    else showToast('無効なURLです', 'error');
+  });
+  /* ========= TAB SYSTEM ========= */
+  const switchTab = (tabId) => { document.querySelectorAll('.tab-container').forEach(t => t.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); const tab = document.getElementById(tabId); if (tab) tab.classList.add('active'); const nav = document.querySelector(`[data-tab="${tabId}"]`); if (nav) nav.classList.add('active'); };
+  document.querySelectorAll('[data-tab]').forEach(item => { item.addEventListener('click', (e) => { e.preventDefault(); switchTab(item.dataset.tab); if (window.innerWidth <= 700) closeSidebar(); }); });
+  /* ========= MOBILE DRAWER ========= */
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const hamburger = document.getElementById('hamburger');
+  const openSidebar = () => { sidebar.classList.add('open'); overlay.classList.add('open'); };
+  const closeSidebar = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+  hamburger.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+  overlay.addEventListener('click', closeSidebar);
+  /* ========= THEME SWITCHER ========= */
+  const html = document.documentElement;
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => { document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); html.setAttribute('data-theme', btn.dataset.theme); try { localStorage.setItem('knoktr_theme', btn.dataset.theme); } catch(e){} });
+  });
+  try {
+    const saved = localStorage.getItem('knoktr_theme');
+    if (saved) { html.setAttribute('data-theme', saved); document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === saved)); }
+  } catch(e) {}
+});
+</script><!-- ================ END - JAVASCRIPT ================ -->
+</body></html>
